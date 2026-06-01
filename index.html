@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lớp học trực tuyến</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#2b3a6b; --navy-d:#1f2c54; --blue:#3949ab; --blue-l:#e8ecff;
+  --green:#2e9e5b; --green-d:#1f7a44; --red:#e53935; --amber:#f0a020;
+  --ink:#1f2533; --muted:#6b7280; --line:#e4e7ef; --bg:#f4f6fb; --card:#fff;
+  --ok:#e6f7ec; --bad:#fdecec; --shadow:0 1px 3px rgba(20,30,60,.08),0 6px 24px rgba(20,30,60,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.hidden{display:none!important}
+
+/* AUTH SCREEN */
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;
+  background:linear-gradient(135deg,#2b3a6b,#3949ab 60%,#5e35b1)}
+.auth-card{background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:100%;max-width:420px;padding:36px 32px}
+.auth-card .logo{width:56px;height:56px;border-radius:15px;background:linear-gradient(135deg,var(--navy),var(--blue));display:grid;place-items:center;font-size:28px;margin:0 auto 16px}
+.auth-card h1{text-align:center;font-size:22px;margin:0 0 4px}
+.auth-card .tagline{text-align:center;color:var(--muted);font-size:13.5px;margin-bottom:24px}
+.seg{display:flex;background:#f1f3f9;border-radius:11px;padding:4px;margin-bottom:22px}
+.seg button{flex:1;border:none;background:none;padding:9px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:13px;font-weight:700;color:#46506b;margin-bottom:6px}
+.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:14.5px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(57,73,171,.12)}
+.role-pick{display:flex;gap:10px}
+.role-pick label{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:11px;text-align:center;cursor:pointer;font-weight:600;font-size:13.5px}
+.role-pick input{display:none}
+.role-pick input:checked+span{color:var(--blue)}
+.role-pick label:has(input:checked){border-color:var(--blue);background:var(--blue-l)}
+.auth-btn{width:100%;padding:13px;border:none;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;margin-top:6px}
+.auth-btn:hover{background:#2e3da0}
+.auth-msg{text-align:center;font-size:13px;margin-top:14px;min-height:18px}
+.auth-msg.err{color:var(--red)}
+.auth-msg.ok{color:var(--green-d)}
+
+/* TOPBAR */
+.topbar{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:0 22px;height:60px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(20,30,60,.15);position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:18px}
+.topbar .who{font-size:13.5px;opacity:.95;display:flex;align-items:center;gap:14px}
+.role-switch{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:600}
+.role-switch:hover{background:rgba(255,255,255,.26)}
+
+.crumb{background:#fff;border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;gap:9px;font-size:14.5px;color:var(--blue);font-weight:600}
+.crumb .sep{color:#c4c9d6;font-weight:400}.crumb .cur{color:var(--ink)}
+.crumb a{cursor:pointer;text-decoration:none}.crumb a:hover{text-decoration:underline}
+
+.tabs{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:2px;padding:0 18px;overflow-x:auto}
+.tab{padding:15px 18px;font-weight:700;font-size:13px;color:var(--muted);border:none;background:none;border-bottom:3px solid transparent;white-space:nowrap;text-transform:uppercase;letter-spacing:.3px}
+.tab:hover{color:var(--blue)}
+.tab.active{color:#fff;background:var(--navy);border-radius:7px 7px 0 0}
+
+.wrap{max-width:1200px;margin:24px auto;padding:0 22px}
+.page-title{font-size:22px;font-weight:800;margin:4px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.ccard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);transition:.18s;border-top:4px solid var(--c);cursor:pointer}
+.ccard:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(20,30,60,.13)}
+.ccard .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;background:var(--c);margin-bottom:14px}
+.ccard h3{margin:0 0 4px;font-size:18px}.ccard .meta{color:var(--muted);font-size:13px}
+.ccard .go{margin-top:14px;color:var(--c);font-weight:700;font-size:13.5px}
+.badge-soon{display:inline-block;background:#f1f3f9;color:var(--muted);font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:8px}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:#f7f9fc;text-align:left;padding:14px 16px;font-weight:700;color:#3a4252;border-bottom:2px solid var(--line);font-size:13px;white-space:nowrap}
+tbody td{padding:13px 16px;border-bottom:1px solid #eef1f6;vertical-align:middle}
+tbody tr:hover{background:#fafbff}
+.numbox{width:62px;padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;text-align:center;font-weight:700;font-size:14px}
+.numbox:focus{outline:none;border-color:var(--blue)}
+.icbtn{width:34px;height:34px;border:none;border-radius:8px;display:inline-grid;place-items:center;font-size:15px;margin-right:5px}
+.icbtn.view{background:#e6f6ec;color:var(--green-d)}.icbtn.view:hover{background:#d2efdb}
+.icbtn.edit{background:#e8ecff;color:var(--blue)}.icbtn.edit:hover{background:#d4dbff}
+.icbtn.del{background:#fdeaea;color:var(--red)}.icbtn.del:hover{background:#f9d6d6}
+.tag{display:inline-block;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700}
+.tag.todo{background:#f1f3f9;color:#8089a0}.tag.done{background:var(--ok);color:var(--green-d)}
+.tag.empty{background:#fff4e0;color:#9a6a12}
+.lname{font-weight:700;color:var(--ink)}.course-mini{font-weight:600;color:#46506b}
+
+.btn{padding:10px 18px;border:none;border-radius:9px;font-weight:700;font-size:14px}
+.btn.primary{background:var(--blue);color:#fff}.btn.primary:hover{background:#2e3da0}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}.btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn.green{background:var(--green);color:#fff}.btn.green:hover{background:var(--green-d)}
+.btn.lg{padding:13px 26px;font-size:15px}
+.row-actions{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+
+.exhead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.exhead h2{margin:0 0 5px;font-size:21px}.exhead .sub{color:var(--muted);font-size:13.5px}
+.timer{background:#fff;border:2px solid var(--blue);border-radius:13px;padding:11px 20px;text-align:center;min-width:130px}
+.timer .t{font-size:26px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums;letter-spacing:1px}
+.timer.warn{border-color:var(--red);animation:pulse 1s infinite}.timer.warn .t{color:var(--red)}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(229,57,53,.12)}}
+.timer .lab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+
+.task{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+.task .th{font-weight:800;font-size:16px;color:var(--navy)}
+.task .ts{color:var(--muted);font-size:13.5px;margin:3px 0 10px}
+.bank{display:flex;gap:8px;flex-wrap:wrap;background:var(--blue-l);border-radius:10px;padding:12px 14px;margin:8px 0 16px}
+.bank .w{background:#fff;border:1px solid #cdd6f5;border-radius:7px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--navy)}
+.q{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px dashed #eef1f6}
+.q:last-child{border-bottom:none}
+.q .prompt{flex:1;min-width:200px;padding-top:7px;font-size:14.5px}
+.q .ans{flex:1;min-width:200px}
+.ans input{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:9px;font-size:14.5px}
+.ans input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(57,73,171,.12)}
+.choice{display:flex;flex-direction:column;gap:7px}
+.choice label{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1.5px solid var(--line);border-radius:9px;cursor:pointer;font-size:14px}
+.choice label:hover{border-color:var(--blue)}.choice input{accent-color:var(--blue)}
+.q.correct .ans input{border-color:var(--green);background:var(--ok)}
+.q.wrong .ans input{border-color:var(--red);background:var(--bad)}
+.fb{font-size:12.5px;margin-top:5px;font-weight:600}.fb.ok{color:var(--green-d)}.fb.no{color:var(--red)}
+.fb .corr{color:var(--ink);font-weight:700}
+
+.scorebar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(20,30,60,.08);padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;z-index:20}
+.scoreview{display:flex;align-items:center;gap:18px}
+.scorering{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;flex-shrink:0}
+.scoreview .lab{font-size:13px;color:var(--muted)}.scoreview .big{font-size:18px;font-weight:800}
+
+.overlay{position:fixed;inset:0;background:rgba(20,28,50,.5);display:grid;place-items:center;z-index:100;padding:20px;overflow:auto}
+.modal{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.3);margin:auto}
+.modal h3{margin:0 0 16px;font-size:19px}
+.modal .field input,.modal .field select,.modal .field textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;font-size:14.5px;font-family:inherit}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+textarea{resize:vertical;min-height:90px}
+
+.info{background:var(--blue-l);border:1px solid #cdd6f5;border-radius:11px;padding:14px 16px;font-size:13.5px;color:var(--navy);margin-bottom:18px;display:flex;gap:10px}
+.info b{color:var(--navy-d)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state .ic{font-size:46px;margin-bottom:12px}.empty-state h3{color:var(--ink);margin:0 0 6px}
+.spinner{width:38px;height:38px;border:4px solid var(--blue-l);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:60px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{text-align:center;color:var(--muted);padding:40px}
+
+@media(max-width:640px){.wrap{padding:0 14px}.exhead{flex-direction:column}.q{flex-direction:column;gap:6px}}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="logo">📚</div>
+    <h1>Lớp học trực tuyến</h1>
+    <div class="tagline">Hệ thống bài tập & luyện thi tiếng Anh</div>
+    <div class="seg">
+      <button id="segLogin" class="on" onclick="Auth.tab('login')">Đăng nhập</button>
+      <button id="segReg" onclick="Auth.tab('register')">Đăng ký</button>
+    </div>
+
+    <div id="formLogin">
+      <div class="field"><label>Email</label><input id="li_email" type="email" placeholder="email@example.com"></div>
+      <div class="field"><label>Mật khẩu</label><input id="li_pass" type="password" placeholder="••••••••"></div>
+      <button class="auth-btn" onclick="Auth.login()">Đăng nhập</button>
+    </div>
+
+    <div id="formReg" class="hidden">
+      <div class="field"><label>Họ và tên</label><input id="rg_name" placeholder="Nguyễn Văn A"></div>
+      <div class="field"><label>Email</label><input id="rg_email" type="email" placeholder="email@example.com"></div>
+      <div class="field"><label>Mật khẩu (tối thiểu 6 ký tự)</label><input id="rg_pass" type="password" placeholder="••••••••"></div>
+      <div class="field"><label>Bạn là</label>
+        <div class="role-pick">
+          <label><input type="radio" name="rg_role" value="student" checked><span>🎓 Học viên</span></label>
+          <label><input type="radio" name="rg_role" value="teacher"><span>👩‍🏫 Giáo viên</span></label>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="Auth.register()">Tạo tài khoản</button>
+    </div>
+    <div id="authMsg" class="auth-msg"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="hidden">
+  <div class="topbar">
+    <div class="brand"><span class="logo">📚</span><span>Lớp học trực tuyến</span></div>
+    <div class="who"><span id="whoami"></span><button class="role-switch" onclick="Auth.logout()">Đăng xuất</button></div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
